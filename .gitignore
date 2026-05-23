@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Wrangler cache & local config (contains account IDs)
+.wrangler/
+
+# Environment secrets — NEVER commit these
+.env
+.env.local
+.dev.vars
+
+# Local secrets file
+sec.txt
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
+<script src="https://unpkg.com/docx@8.2.3/build/index.iife.js"></script>
+<style>
+:root{--bg:#0a0a0a;--bg1:#111;--bg2:#181818;--bg3:#222;--border:#2a2a2a;--border2:#333;--text:#e8e8e8;--text2:#888;--text3:#555;--accent:#00d4aa;--accent2:#00a882;--red:#ff4d4d;--orange:#ff8c42;--yellow:#ffd166;--blue:#4d9fff;--purple:#a78bfa;--green:#00d4aa;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;--t:150ms ease}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg1)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+#ls{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:1000}
+.lb{width:340px;border:1px solid var(--border);background:var(--bg1);padding:40px}
+.lb h1{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.lb p{font-size:12px;color:var(--text3);margin-bottom:32px;font-family:var(--mono)}
+.lb input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:var(--mono);font-size:13px;outline:none;margin-bottom:12px;transition:border-color var(--t)}
+.lb input:focus{border-color:var(--accent)}
+.lb button{width:100%;background:var(--accent);color:var(--bg);border:none;padding:10px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background var(--t)}
+.lb button:hover{background:var(--accent2)}
+.le{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:8px;display:none}
+#app{display:none;flex-direction:column;min-height:100vh}
+.tb{height:48px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:24px;background:var(--bg1);position:sticky;top:0;z-index:100}
+.tb-brand{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.tb-nav{display:flex;gap:2px;flex:1}
+.nb{background:none;border:none;color:var(--text3);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:color var(--t);border-radius:4px}
+.nb:hover{color:var(--text2)}.nb.active{color:var(--text);background:var(--bg2)}
+.tb-r{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--text3)}
+.lob{background:none;border:1px solid var(--border);color:var(--text3);font-family:var(--mono);font-size:11px;padding:4px 10px;cursor:pointer;transition:all var(--t)}
+.lob:hover{border-color:var(--red);color:var(--red)}
+.export-btn{background:none;border:1px solid var(--border);color:var(--text3);font-family:var(--mono);font-size:11px;padding:4px 10px;cursor:pointer;transition:all var(--t)}
+.export-btn:hover{border-color:var(--accent);color:var(--accent)}
+.view{display:none;padding:24px}.view.active{display:block}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.sc{background:var(--bg1);padding:20px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity var(--t)}
+.sc:hover::before{opacity:1}
+.sl{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.sv{font-family:var(--mono);font-size:28px;font-weight:300;line-height:1}
+.sv.a{color:var(--accent)}.sv.r{color:var(--red)}.sv.y{color:var(--yellow)}.sv.b{color:var(--blue)}.sv.p{color:var(--purple)}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.cg21{display:grid;grid-template-columns:2fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.cb{background:var(--bg1);padding:20px}
+.ct{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.ca{height:200px}.ca-lg{height:260px}
+.fn{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.fs{flex:1;background:var(--bg1);padding:16px;text-align:center;position:relative}
+.fs::after{content:'›';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;z-index:1}
+.fs:last-child::after{display:none}
+.fn-num{font-family:var(--mono);font-size:24px;font-weight:300;margin-bottom:4px}
+.fn-lbl{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.fn-pct{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px}
+.ir{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.ib{flex:1;background:var(--bg1);padding:16px 20px}
+.ib-l{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.ib-v{font-family:var(--mono);font-size:22px;font-weight:300}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sb{flex:1;min-width:200px;position:relative}
+.sb input{width:100%;background:var(--bg1);border:1px solid var(--border);color:var(--text);padding:8px 12px 8px 32px;font-family:var(--mono);font-size:12px;outline:none;transition:border-color var(--t)}
+.sb input:focus{border-color:var(--accent)}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:12px}
+.fs-sel{background:var(--bg1);border:1px solid var(--border);color:var(--text2);padding:8px 12px;font-family:var(--mono);font-size:12px;outline:none;cursor:pointer}
+.fs-sel:focus{border-color:var(--accent)}
+.ab{background:var(--accent);color:var(--bg);border:none;padding:8px 16px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background var(--t)}
+.ab:hover{background:var(--accent2)}
+.tw{border:1px solid var(--border);overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg2);border-bottom:1px solid var(--border)}
+th{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;transition:color var(--t)}
+th:hover{color:var(--text2)}
+tbody tr{border-bottom:1px solid var(--border);transition:background var(--t);cursor:pointer}
+tbody tr:hover{background:var(--bg2)}
+tbody tr:last-child{border-bottom:none}
+td{padding:10px 14px;font-size:13px;vertical-align:middle;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td.mn{font-family:var(--mono);font-size:12px}
+td.co{font-weight:500;color:var(--text)}td.po{color:var(--text2)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:2px}
+.bd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge.applied{background:rgba(77,159,255,.1);color:var(--blue)}.badge.applied .bd{background:var(--blue)}
+.badge.hr_interview{background:rgba(255,209,102,.1);color:var(--yellow)}.badge.hr_interview .bd{background:var(--yellow)}
+.badge.technical{background:rgba(167,139,250,.1);color:var(--purple)}.badge.technical .bd{background:var(--purple)}
+.badge.offer{background:rgba(0,212,170,.1);color:var(--green)}.badge.offer .bd{background:var(--green)}
+.badge.rejected,.badge.rejected_technical{background:rgba(255,77,77,.1);color:var(--red)}.badge.rejected .bd,.badge.rejected_technical .bd{background:var(--red)}
+.badge.ghost{background:rgba(85,85,85,.2);color:var(--text3)}.badge.ghost .bd{background:var(--text3)}
+.badge.withdrawn{background:rgba(136,136,136,.1);color:var(--text2)}.badge.withdrawn .bd{background:var(--text2)}
+.score{font-family:var(--mono);font-size:12px;font-weight:500}
+.score.hi{color:var(--green)}.score.mi{color:var(--yellow)}.score.lo{color:var(--red)}.score.no{color:var(--text3)}
+.pg{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-family:var(--mono);font-size:11px;color:var(--text3)}
+.pgb{display:flex;gap:4px}
+.pb{background:var(--bg1);border:1px solid var(--border);color:var(--text2);padding:4px 10px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all var(--t)}
+.pb:hover{border-color:var(--accent);color:var(--accent)}.pb.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}.pb:disabled{opacity:.3;cursor:not-allowed}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+.mo.open{display:flex}
+.md{background:var(--bg1);border:1px solid var(--border2);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;position:relative}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1);z-index:1}
+.mt{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.mc{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1;transition:color var(--t)}
+.mc:hover{color:var(--text)}
+.mb{padding:20px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fi{display:flex;flex-direction:column;gap:6px}.fi.s2{grid-column:span 2}
+.fi label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.fi input,.fi select,.fi textarea{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:8px 10px;font-family:var(--sans);font-size:13px;outline:none;transition:border-color var(--t);resize:vertical}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--accent)}
+.mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border);background:var(--bg1);position:sticky;bottom:0}
+.btn{padding:8px 16px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:none;transition:all var(--t)}
+.btn-g{background:none;border:1px solid var(--border);color:var(--text2)}.btn-g:hover{border-color:var(--text2);color:var(--text)}
+.btn-p{background:var(--accent);color:var(--bg)}.btn-p:hover{background:var(--accent2)}
+.ds{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}.ds:last-child{border-bottom:none}
+.dst{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.di label{font-family:var(--mono);font-size:10px;color:var(--text3);display:block;margin-bottom:3px}
+.di .val{font-size:13px;color:var(--text)}.di .val.mn{font-family:var(--mono);font-size:12px}
+.tl-item{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}.tl-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.tl-s{font-family:var(--mono);font-size:11px;color:var(--text);text-transform:uppercase}
+.tl-d{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px}
+.tl-n{font-size:12px;color:var(--text2);margin-top:4px}
+.clb{background:var(--bg2);border:1px solid var(--border);padding:16px;font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;max-height:300px;overflow-y:auto}
+.notes-box{background:var(--bg1);border:1px solid var(--border);border-left:3px solid var(--accent);padding:16px;font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;max-height:350px;overflow-y:auto;font-family:var(--sans)}
+.at{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+.at th{color:var(--text3);font-weight:400;text-transform:uppercase;letter-spacing:.08em;padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;position:sticky;top:0;background:var(--bg2);z-index:2;}
+.at td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2)}.at tr:last-child td{border-bottom:none}.at tr:hover td{background:var(--bg2)}
+.rate-box{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;padding:2px 6px;border-radius:2px;min-width:36px}
+.r-high{background:rgba(255,77,77,0.15);color:var(--red)}
+.r-mid{background:rgba(255,209,102,0.15);color:var(--yellow)}
+.r-low{background:rgba(85,85,85,0.2);color:var(--text3)}
+.r-good{background:rgba(0,212,170,0.15);color:var(--green)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.st{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase}
+.sc2{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.el{color:var(--accent);font-family:var(--mono);font-size:11px;text-decoration:none;opacity:.8;transition:opacity var(--t)}.el:hover{opacity:1}
+.ld{display:flex;align-items:center;justify-content:center;padding:60px;font-family:var(--mono);font-size:12px;color:var(--text3);gap:10px}
+.sp{width:16px;height:16px;border:1px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.em{text-align:center;padding:60px;font-family:var(--mono);font-size:12px;color:var(--text3)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);border-left:3px solid var(--accent);padding:12px 16px;font-family:var(--mono);font-size:12px;color:var(--text);z-index:9999;transform:translateY(80px);opacity:0;transition:all .2s ease;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}.toast.error{border-left-color:var(--red)}
+
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .tb {
+    height: auto;
+    flex-direction: column;
+    padding: 12px;
+    gap: 12px;
+  }
+  .tb-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .nb {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .cg2, .cg21, .fg {
+    grid-template-columns: 1fr !important;
+  }
+  .ca, .ca-lg {
+    height: 220px;
+  }
+  .mo {
+    padding: 12px;
+  }
+  .md {
+    max-height: 95vh;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="ls">
+  <div class="lb">
+    <h1>job-tracker</h1>
+    <p>// job-tracker — private dashboard</p>
+    <input type="password" id="pi" placeholder="enter password" autocomplete="current-password">
+    <button onclick="doLogin()">authenticate →</button>
+    <div class="le" id="le">// error: invalid credentials</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="tb">
+    <div class="tb-brand">job-tracker</div>
+    <div class="tb-nav">
+      <button class="nb active" onclick="showView('ov',this)">Overview</button>
+      <button class="nb" onclick="showView('ap',this)">Applications</button>
+      <button class="nb" onclick="showView('an',this)">Analytics</button>
+      <button class="nb" onclick="showView('rv',this)">Resume</button>
+      <button class="nb" onclick="showView('kb',this)">Knowledge Base</button>
+      <button class="nb" onclick="showView('st',this)">Settings</button>
+    </div>
+    <div class="tb-r">
+      <span id="lu"></span>
+      <button class="export-btn" onclick="exportDB()" title="Download all applications as CSV">⬇ export db</button>
+      <button class="lob" onclick="doLogout()">logout</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="view active" id="view-ov">
+    <div class="sg" id="sc-cards"><div class="sc"><div class="ld"><div class="sp"></div></div></div></div>
+    <div class="fn" id="fn-chart"></div>
+    <div class="cg21">
+      <div class="cb"><div class="ct">// applications over time</div><div class="ca" id="ch-tl"></div></div>
+      <div class="cb"><div class="ct">// by source</div><div class="ca" id="ch-src"></div></div>
+    </div>
+  </div>
+
+  <!-- APPLICATIONS -->
+  <div class="view" id="view-ap">
+    <div class="toolbar">
+      <div class="sb"><span class="si">⌕</span><input type="text" id="si-inp" placeholder="search company, position..." oninput="debounceSearch()"></div>
+      <select class="fs-sel" id="f-status" onchange="loadApps()">
+        <option value="">all statuses</option>
+        <option value="applied">applied</option>
+        <option value="hr_interview">hr interview</option>
+        <option value="technical">technical</option>
+        <option value="offer">offer</option>
+        <option value="rejected">rejected</option>
+        <option value="rejected_technical">rejected technical</option>
+        <option value="ghost">ghost</option>
+        <option value="withdrawn">withdrawn</option>
+      </select>
+      <select class="fs-sel" id="f-source" onchange="loadApps()">
+        <option value="">all sources</option>
+      </select>
+      <button class="ab" onclick="openAdd()">+ add new</button>
+    </div>
+    <div class="sh"><div class="st">// applications</div><div class="sc2" id="rc"></div></div>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th onclick="sortBy('applied_at')">Date <span id="so-applied_at"></span></th>
+          <th onclick="sortBy('company')">Company <span id="so-company"></span></th>
+          <th onclick="sortBy('position')">Position <span id="so-position"></span></th>
+          <th onclick="sortBy('source')">Source <span id="so-source"></span></th>
+          <th onclick="sortBy('match_score')">Match <span id="so-match_score"></span></th>
+          <th onclick="sortBy('current_status')">Status <span id="so-current_status"></span></th>
+          <th>Last Contact</th>
+          <th>Link</th>
+        </tr></thead>
+        <tbody id="tb-body"><tr><td colspan="8"><div class="ld"><div class="sp"></div> loading...</div></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pg" id="pg"></div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="view" id="view-an">
+    <div class="ir" id="an-kpi"><div class="ib"><div class="ld"><div class="sp"></div></div></div></div>
+    <div class="cb" style="border:1px solid var(--border);margin-bottom:24px;">
+      <div class="sh" style="margin-bottom:8px">
+        <div class="ct" style="margin:0">// tech skills word cloud <span style="color:var(--text3);font-weight:300;text-transform:none"> — extracted tools from job descriptions</span></div>
+        <select class="fs-sel" id="wc-filter" onchange="renderWordCloud()">
+          <option value="all">All Applications</option>
+          <option value="applied">Applied & Pending</option>
+          <option value="advanced">Advanced (Interviews/Offer)</option>
+          <option value="rejected">Rejected</option>
+          <option value="ghost">Ghosted</option>
+        </select>
+      </div>
+      <div id="ch-wordcloud" style="height:350px;width:100%;"></div>
+    </div>
+    <div class="cb" style="border:1px solid var(--border);margin-bottom:24px;">
+      <div class="ct" style="margin-bottom:16px">// all companies — application & response rates</div>
+      <div style="max-height:400px;overflow-y:auto;border:1px solid var(--border);">
+        <table class="at"><thead><tr><th>Company</th><th>Total Applied</th><th>Ghost Rate</th><th>Reject Rate</th><th>Advanced Rate</th><th>Avg Match</th></tr></thead>
+        <tbody id="top-co"></tbody></table>
+      </div>
+    </div>
+    <div class="cg2">
+      <div class="cb"><div class="ct">match score distribution</div><div class="ca" id="ch-score"></div></div>
+      <div class="cb"><div class="ct">outcome breakdown</div><div class="ca" id="ch-status"></div></div>
+    </div>
+    <div class="cg2">
+      <div class="cb"><div class="ct">source performance</div><div class="ca" id="ch-src-perf"></div></div>
+      <div class="cb"><div class="ct">outcome by score range</div><div class="ca" id="ch-score-out"></div></div>
+    </div>
+    <div class="cg2">
+      <div class="cb"><div class="ct">applied vs responded over time</div><div class="ca-lg" id="ch-monthly"></div></div>
+      <div class="cb"><div class="ct">days to rejection</div><div style="display:flex;align-items:center;justify-content:center;height:260px;flex-direction:column;gap:16px" id="rej-stats"><div class="ld"><div class="sp"></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- RESUME TAB -->
+  <div class="view" id="view-rv">
+    <div style="max-width:900px">
+      <div class="sh">
+        <div>
+          <div class="st" style="margin-bottom:4px">// master resume</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--mono)">Edit your resume sections. This is used as context for RAG-based tailoring. Changes don't affect the system prompt.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-p" onclick="saveResume()" id="save-resume-btn">save resume →</button>
+          <button class="btn btn-g" onclick="downloadMasterDocx()">⬇ download CV (.docx)</button>
+        </div>
+      </div>
+
+      <div id="resume-editor">
+        <div class="ld"><div class="sp"></div> loading resume...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNOWLEDGE BASE TAB -->
+  <div class="view" id="view-kb">
+    <div class="sh">
+      <div>
+        <div class="st" style="margin-bottom:4px">// knowledge base</div>
+        <div style="font-size:12px;color:var(--text3);font-family:var(--mono)">Chunks used for RAG-powered resume tailoring. Add experiences, skills, courses, side projects with full detail.</div>
+      </div>
+      <button class="ab" onclick="toggleKbForm()">+ add chunk</button>
+    </div>
+
+    <!-- ADD FORM -->
+    <div class="kb-add-form" id="kb-form" style="display:none">
+      <div class="st" style="margin-bottom:16px" id="kb-form-title">// add new chunk</div>
+      <div class="kb-form-grid">
+        <div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em">Category</div>
+          <select id="kb-cat" class="kb-input">
+            <option value="experience">Experience</option>
+            <option value="project">Project</option>
+            <option value="skill">Skill</option>
+            <option value="education">Education</option>
+            <option value="course">Course / Certification</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em">Title</div>
+          <input type="text" id="kb-title" class="kb-input" placeholder="e.g. Kafka experience at previous company">
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em">Content <span style="color:var(--text3);font-weight:300;text-transform:none">(be detailed — this is what AI searches through)</span></div>
+        <textarea id="kb-content" class="kb-textarea" placeholder="Describe this experience/skill/project in detail. Include technologies, tools, outcomes, metrics. The more specific, the better for RAG matching."></textarea>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-p" onclick="saveKbChunk()" id="kb-save-btn">save chunk →</button>
+        <button class="btn btn-g" onclick="toggleKbForm()">cancel</button>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);display:flex;align-items:center" id="kb-save-status"></div>
+      </div>
+      <input type="hidden" id="kb-edit-id">
+    </div>
+
+    <!-- CHUNK GRID -->
+    <div id="kb-grid">
+      <div class="ld"><div class="sp"></div> loading knowledge base...</div>
+    </div>
+  </div><!-- mode selector -->
+  <!-- SETTINGS -->
+  <div class="view" id="view-st">
+    <div style="max-width:900px">
+      <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div class="st" style="margin-bottom:4px">// system prompt</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--mono)">Select active profile or manage personas.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="prompt-profile-sel" class="fs-sel" onchange="loadPrompt()" style="min-width: 160px; border-color: var(--accent); color: var(--accent); font-weight: bold;"></select>
+          <button class="btn btn-g" onclick="addProfile()" style="padding:4px 10px" title="Add New Profile">+</button>
+          <button class="btn btn-g" onclick="deleteProfile()" style="padding:4px 10px; color:var(--red); border-color:rgba(255,77,77,0.3)" title="Delete Profile">🗑</button>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase">prompt text</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="prompt-chars">0 chars</div>
+        </div>
+        <textarea id="prompt-textarea" style="width:100%;height:500px;background:var(--bg1);border:1px solid var(--border);color:var(--text);padding:14px;font-family:var(--mono);font-size:12px;line-height:1.6;outline:none;resize:vertical;transition:border-color var(--t)" oninput="updatePromptChars()" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn btn-p" onclick="savePrompt()" id="save-prompt-btn">save prompt →</button>
+        <button class="btn btn-g" onclick="loadPrompt()">↺ reload from db</button>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3)" id="prompt-status"></div>
+      </div>
+      <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border)">
+        <div class="st" style="margin-bottom:16px">// tips for editing</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:var(--mono)">
+          • Update <b style="color:var(--text)">WORK EXPERIENCE</b> when you start a new job<br>
+          • Update <b style="color:var(--text)">KEY PROJECTS</b> when you build something new<br>
+          • Keep <b style="color:var(--text)">OUTPUT FORMAT</b> section intact — it controls JSON structure<br>
+          • Keep <b style="color:var(--text)">COVER LETTER RULES</b> — they prevent generic output<br>
+          • After saving, Extension and Telegram both use the new prompt immediately<br>
+          • Use the <b style="color:var(--text)">Resume tab</b> for the master resume used in RAG tailoring
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="mo" id="mo-detail">
+  <div class="md">
+    <div class="mh"><div class="mt" id="mo-title">// detail</div><button class="mc" onclick="closeMo('mo-detail')">×</button></div>
+    <div class="mb" id="mo-body"></div>
+    <div class="mf" id="mo-footer"></div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="mo" id="mo-add">
+  <div class="md">
+    <div class="mh"><div class="mt">// new application</div><button class="mc" onclick="closeMo('mo-add')">×</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fi"><label>Position *</label><input id="f-pos" type="text"></div>
+        <div class="fi"><label>Company *</label><input id="f-co" type="text"></div>
+        <div class="fi"><label>Source</label><select id="f-src"><option value="linkedin_apply">LinkedIn Apply</option><option value="linkedin_easy">LinkedIn Easy Apply</option><option value="indeed">Indeed</option><option value="other">Other</option></select></div>
+        <div class="fi"><label>Applied At</label><input id="f-dat" type="date"></div>
+        <div class="fi"><label>Match Score</label><input id="f-ms" type="number" min="0" max="100"></div>
+        <div class="fi"><label>Status</label><select id="f-st"><option value="applied">Applied</option><option value="hr_interview">HR Interview</option><option value="technical">Technical</option><option value="offer">Offer</option><option value="rejected">Rejected</option><option value="ghost">Ghost</option></select></div>
+        <div class="fi s2"><label>Link</label><input id="f-lnk" type="url"></div>
+        <div class="fi s2"><label>Job Description</label><textarea id="f-jd" rows="4"></textarea></div>
+        <div class="fi s2"><label>Cover Letter</label><textarea id="f-cl" rows="4"></textarea></div>
+        <div class="fi s2"><label>Notes</label><textarea id="f-nt" rows="2"></textarea></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-g" onclick="closeMo('mo-add')">cancel</button><button class="btn btn-p" onclick="submitAdd()">save →</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://YOUR_WORKER_NAME.YOUR_SUBDOMAIN.workers.dev';
+let token = localStorage.getItem('jt_token') || '';
+let cPage=1, cSort='applied_at', cDir='desc', stimer, cache=null, wcChart=null;
+let masterResume = null; // cached master resume from KV
+
+const TECH_DICTIONARY = [''];
+
+// ── DEFAULT RESUME STRUCTURE ──
+const DEFAULT_RESUME = {
+  header: {
+    name: '[YOUR NAME]',
+    title: '[YOUR ROLE]',
+    location: '[CITY, COUNTRY]',
+    email: '[YOUR EMAIL]',
+    phone: '[YOUR PHONE]',
+    github: 'github.com/[YOUR_GITHUB]',
+    website: '[YOUR WEBSITE]',
+    linkedin: 'linkedin.com/in/[YOUR_LINKEDIN]'
+  },
+  summary: '[A short professional summary describing your background, core skills, and what kind of roles you target.]',
+  experience: [
+    {
+      role: '[Job Title]',
+      company: '[Company], [Location]',
+      dates: '[Start] - [End]',
+      bullets: [
+        '[Achievement or responsibility, ideally with a measurable outcome.]',
+        '[Another bullet describing impact and the tools you used.]'
+      ]
+    },
+    {
+      role: '[Earlier Job Title]',
+      company: '[Earlier Company], [Location]',
+      dates: '[Start] - [End]',
+      bullets: [
+        '[Achievement or responsibility.]',
+        '[Another bullet.]'
+      ]
+    }
+  ],
+  projects: [
+    {
+      name: '[Project Name]',
+      description: '[One-sentence description of what the project does.]',
+      bullets: [
+        '[What you built and why.]',
+        '[What skills or architecture it demonstrates.]',
+        'Stack: [list the technologies you used].'
+      ]
+    },
+    {
+      name: '[Another Project Name]',
+      description: '[One-sentence description.]',
+      bullets: [
+        '[What you built.]',
+        '[What it demonstrates.]',
+        'Stack: [technologies].'
+      ]
+    }
+  ],
+  skills: {
+    ''
+  },
+  education: [
+    {
+      degree: '[Degree]',
+      institution: '[University, Country]',
+      dates: '[Start] - [End]',
+      note: '[Thesis title or relevant note, optional.]'
+    },
+    { degree: '[Earlier Degree]', institution: '[University, Country]', dates: '[Start] - [End]', note: '' }
+  ],
+  languages: '[Language 1: level]   |   [Language 2: level]   |   [Language 3: level]'
+};
+
+// ── AUTH ──
+async function doLogin(){
+  const pass = document.getElementById('pi').value;
+  try{
+    const r = await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
+    const d = await r.json(); if(!r.ok) throw new Error(d.error);
+    token = d.token; localStorage.setItem('jt_token', token);
+    document.getElementById('ls').style.display = 'none';
+    document.getElementById('app').style.cssText = 'display:flex;flex-direction:column;';
+    init();
+  }catch(e){ document.getElementById('le').style.display='block'; }
+}
+function doLogout(){ localStorage.removeItem('jt_token'); location.reload(); }
+document.getElementById('pi').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+async function api(p, m='GET', b=null){
+  const o = {method:m, headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`}};
+  if(b) o.body = JSON.stringify(b);
+  const r = await fetch(`${API}${p}`, o);
+  if(r.status===401){ doLogout(); return; }
+  return r.json();
+}
+
+async function init(){
+  document.getElementById('lu').textContent = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  await loadStats();
+}
+
+function showView(name, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='ap') loadApps();
+  if(name==='an') loadAnalytics();
+  if(name==='ov') loadStats();
+  if(name==='st') loadProfiles();
+  if(name==='rv') loadResume();
+  if(name==='kb') loadKb();
+}
+
+// ── EXPORT DB ──
+async function exportDB(){
+  toast('Preparing export...');
+  try {
+    // Try server-side CSV first
+    const r = await fetch(`${API}/export/csv`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if(r.ok && r.headers.get('content-type')&&r.headers.get('content-type').includes('text/csv')) {
+      const blob = await r.blob();
+      triggerDownload(blob, `job-tracker-${new Date().toISOString().slice(0,10)}.csv`);
+      toast('Export downloaded ✓');
+      return;
+    }
+  } catch(e) { /* fall through to client-side */ }
+
+  // Client-side fallback: fetch all apps and build CSV in browser
+  try {
+    toast('Building CSV in browser...');
+    const headers = ['id','position','company','source','link','applied_at','match_score','current_status','rejected_at','last_contact_at','notes','created_at'];
+    const escCsv = v => {
+      if(v===null||v===undefined) return '';
+      const s = String(v).replace(/"/g,'""');
+      return (s.includes(',')||s.includes('"')||s.includes('\n')) ? `"${s}"` : s;
+    };
+
+    // Fetch all pages
+    let allRows = [], page = 1, total = Infinity;
+    while(allRows.length < total) {
+      const d = await api(`/applications?page=${page}&limit=200`);
+      if(!d||!d.data) break;
+      allRows = allRows.concat(d.data);
+      total = d.total;
+      if(allRows.length >= total) break;
+      page++;
+    }
+
+    const csvLines = [headers.join(',')];
+    allRows.forEach(row => {
+      csvLines.push(headers.map(h => escCsv(row[h])).join(','));
+    });
+    const csv = csvLines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    triggerDownload(blob, `job-tracker-${new Date().toISOString().slice(0,10)}.csv`);
+    toast(`Exported ${allRows.length} rows ✓`);
+  } catch(e) {
+    toast('Export failed: ' + e.message, true);
+  }
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ── OVERVIEW ──
+async function loadStats(){
+  const d = await api(`/stats?_t=${Date.now()}`); if(!d) return;
+  cache = d; const o = d.overview;
+  document.getElementById('sc-cards').innerHTML = `<div class="sc"><div class="sl">Total Applied</div><div class="sv">${o.total}</div></div><div class="sc"><div class="sl">Avg Match</div><div class="sv a">${o.avg_match_score||'—'}%</div></div><div class="sc"><div class="sl">HR Interview</div><div class="sv b">${o.hr_interview}</div></div><div class="sc"><div class="sl">Technical</div><div class="sv p">${o.technical}</div></div><div class="sc"><div class="sl">Offers</div><div class="sv a">${o.offer}</div></div><div class="sc"><div class="sl">Rejected</div><div class="sv r">${parseInt(o.rejected)+parseInt(o.rejected_technical||0)}</div></div><div class="sc"><div class="sl">Ghost</div><div class="sv" style="color:var(--text3)">${o.ghost}</div></div><div class="sc"><div class="sl">Cover Letters</div><div class="sv y">${o.has_cover_letter}</div></div>`;
+  const total = parseInt(o.total)||1;
+  const stages = [{l:'Applied',v:parseInt(o.applied),c:'var(--blue)'},{l:'HR',v:parseInt(o.hr_interview),c:'var(--yellow)'},{l:'Technical',v:parseInt(o.technical),c:'var(--purple)'},{l:'Offer',v:parseInt(o.offer),c:'var(--green)'},{l:'Rejected',v:parseInt(o.rejected),c:'var(--red)'},{l:'Ghost',v:parseInt(o.ghost),c:'var(--text3)'}];
+  document.getElementById('fn-chart').innerHTML = stages.map(s=>`<div class="fs"><div class="fn-num" style="color:${s.c}">${s.v}</div><div class="fn-lbl">${s.l}</div><div class="fn-pct">${((s.v/total)*100).toFixed(1)}%</div></div>`).join('');
+  if(d.sources && d.sources.length){
+    let srcHtml = '<option value="">all sources</option>';
+    d.sources.forEach(s=>{ if(s.source) srcHtml += `<option value="${s.source}">${fmtSrc(s.source)}</option>`; });
+    const filterEl = document.getElementById('f-source');
+    if(filterEl){ const cv=filterEl.value; filterEl.innerHTML=srcHtml; filterEl.value=cv; }
+  }
+  setTimeout(()=>{
+    const tc = echarts.init(document.getElementById('ch-tl'));
+    tc.setOption({backgroundColor:'transparent',grid:{top:10,right:10,bottom:30,left:40},xAxis:{type:'category',data:d.timeline.map(t=>t.month),axisLine:{lineStyle:{color:'#2a2a2a'}},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{show:false}},yAxis:{type:'value',axisLine:{show:false},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{lineStyle:{color:'#1a1a1a'}}},series:[{type:'bar',data:d.timeline.map(t=>t.count),itemStyle:{color:'#00d4aa',borderRadius:[2,2,0,0]},barMaxWidth:32}],tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11}}});
+    const sc = echarts.init(document.getElementById('ch-src'));
+    const colors = ['#00d4aa','#4d9fff','#ffd166','#a78bfa','#ff8c42','#888'];
+    sc.setOption({backgroundColor:'transparent',series:[{type:'pie',radius:['40%','70%'],center:['50%','50%'],data:d.sources.map((s,i)=>({value:s.count,name:s.source||'unknown',itemStyle:{color:colors[i%colors.length]}})),label:{color:'#888',fontFamily:'IBM Plex Mono',fontSize:10},labelLine:{lineStyle:{color:'#333'}}}],tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11}}});
+  }, 100);
+}
+
+// ── APPLICATIONS ──
+async function loadApps(){
+  const search = document.getElementById('si-inp').value;
+  const status = document.getElementById('f-status').value;
+  const source = document.getElementById('f-source').value;
+  const params = new URLSearchParams({page:cPage,limit:50,...(search&&{search}),...(status&&{status}),...(source&&{source})});
+  document.getElementById('tb-body').innerHTML = `<tr><td colspan="8"><div class="ld"><div class="sp"></div> loading...</div></td></tr>`;
+  const d = await api(`/applications?${params}`); if(!d) return;
+  document.getElementById('rc').textContent = `${d.total} results`;
+  if(!d.data.length){ document.getElementById('tb-body').innerHTML=`<tr><td colspan="8"><div class="em">// no results</div></td></tr>`; return; }
+  d.data.sort((a,b)=>{
+    let vA=a[cSort]==null?'':a[cSort], vB=b[cSort]==null?'':b[cSort];
+    if(cSort==='match_score'){vA=Number(vA);vB=Number(vB);}else{vA=String(vA).toLowerCase();vB=String(vB).toLowerCase();}
+    if(vA<vB) return cDir==='asc'?-1:1; if(vA>vB) return cDir==='asc'?1:-1;
+    return new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+  document.getElementById('tb-body').innerHTML = d.data.map(r=>`
+    <tr onclick="openDetail('${r.id}')">
+      <td class="mn">${r.applied_at?r.applied_at.slice(0,10):'—'}</td>
+      <td class="co">${esc(r.company)}</td>
+      <td class="po">${esc(r.position)}</td>
+      <td class="mn" style="color:var(--text3);font-size:11px">${fmtSrc(r.source)}</td>
+      <td>${scoreHtml(r.match_score)}</td>
+      <td>${badgeHtml(r.current_status)}</td>
+      <td class="mn" style="font-size:11px;color:var(--text3)">${r.last_contact_at?r.last_contact_at.slice(0,10):'—'}</td>
+      <td onclick="event.stopPropagation()">${r.link?`<a href="${r.link}" target="_blank" class="el">↗</a>`:'—'}</td>
+    </tr>
+  `).join('');
+  const pages = Math.ceil(d.total/d.limit);
+  if(pages<=1){document.getElementById('pg').innerHTML='';return;}
+  let ph = `<span>${(d.page-1)*d.limit+1}–${Math.min(d.page*d.limit,d.total)} of ${d.total}</span><div class="pgb">`;
+  ph += `<button class="pb" onclick="goPage(${d.page-1})" ${d.page<=1?'disabled':''}>← prev</button>`;
+  for(let p=Math.max(1,d.page-2);p<=Math.min(pages,d.page+2);p++) ph+=`<button class="pb ${p===d.page?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  ph += `<button class="pb" onclick="goPage(${d.page+1})" ${d.page>=pages?'disabled':''}>next →</button></div>`;
+  document.getElementById('pg').innerHTML = ph;
+}
+
+function goPage(p){ cPage=p; loadApps(); }
+function sortBy(col){ if(cSort===col) cDir=cDir==='asc'?'desc':'asc'; else{cSort=col;cDir='desc';} document.querySelectorAll('th span').forEach(s=>s.textContent=''); const el=document.getElementById(`so-${col}`); if(el) el.textContent=cDir==='asc'?' ↑':' ↓'; loadApps(); }
+function debounceSearch(){ clearTimeout(stimer); stimer=setTimeout(()=>{cPage=1;loadApps();},400); }
+async function deleteApp(id){ if(!confirm('Delete this application?')) return; try{ await api(`/applications/${id}`,'DELETE'); closeMo('mo-detail'); toast('deleted ✓'); loadApps(); cache=null; }catch(e){ toast('error deleting',true); } }
+
+// ── DETAIL MODAL ──
+async function openDetail(id){
+  const d = await api(`/applications/${id}`); if(!d) return;
+  document.getElementById('mo-title').textContent = `// ${d.company} — ${d.position}`;
+  document.getElementById('mo-body').innerHTML = `
+    <div class="ds"><div class="dst">// overview</div><div class="dg">
+      <div class="di"><label>Company</label><div class="val">${esc(d.company)}</div></div>
+      <div class="di"><label>Position</label><div class="val">${esc(d.position)}</div></div>
+      <div class="di"><label>Status</label><div class="val">${badgeHtml(d.current_status)}</div></div>
+      <div class="di"><label>Match Score</label><div class="val">${scoreHtml(d.match_score)}</div></div>
+      <div class="di"><label>Applied At</label><div class="val mn">${d.applied_at?d.applied_at.slice(0,10):'—'}</div></div>
+      <div class="di"><label>Source</label><div class="val mn">${fmtSrc(d.source)}</div></div>
+      <div class="di"><label>Last Contact</label><div class="val mn">${d.last_contact_at?d.last_contact_at.slice(0,10):'—'}</div></div>
+      <div class="di"><label>Rejected At</label><div class="val mn">${d.rejected_at?d.rejected_at.slice(0,10):'—'}</div></div>
+      ${d.link?`<div class="di"><label>Link</label><div class="val"><a href="${d.link}" target="_blank" class="el">open posting ↗</a></div></div>`:''}
+    </div></div>
+    ${d.notes?`<div class="ds"><div class="dst">// ai analysis & notes</div><div class="notes-box">${esc(d.notes)}</div></div>`:''}
+    ${d.events&&d.events.length?`<div class="ds"><div class="dst">// timeline</div>${d.events.map(e=>`<div class="tl-item"><div class="tl-dot"></div><div><div class="tl-s">${e.status.replace(/_/g,' ')}</div><div class="tl-d">${e.scheduled_at?'scheduled: '+e.scheduled_at.slice(0,16).replace('T',' '):''}${e.occurred_at?' · occurred: '+e.occurred_at.slice(0,10):''}</div>${e.notes?`<div class="tl-n">${esc(e.notes)}</div>`:''}</div></div>`).join('')}</div>`:''}
+    ${d.cover_letter?`<div class="ds"><div class="dst">// cover letter</div><div class="clb">${esc(d.cover_letter)}</div></div>`:''}
+    ${d.tailored_resume?`<div class="ds"><div class="dst">// tailored resume</div><div style="display:flex;gap:8px;align-items:center"><span style="font-family:var(--mono);font-size:11px;color:var(--accent)">✓ tailored resume saved</span><button class="btn btn-g" style="padding:4px 12px" onclick="downloadTailoredDocx('${id}')">⬇ download CV (.docx)</button></div></div>`:''}
+    ${d.job_description?`<div class="ds"><div class="dst">// original job description</div><div class="clb" style="font-size:11px;opacity:.8">${esc(d.job_description)}</div></div>`:''}
+  `;
+  document.getElementById('mo-footer').innerHTML = `
+    <button class="btn btn-g" style="color:var(--red);border-color:rgba(255,77,77,.3);margin-right:auto" onclick="deleteApp('${id}')">🗑 delete</button>
+    <button class="btn btn-g" onclick="addEvent('${id}')">+ add event</button>
+    <button class="btn btn-g" onclick="closeMo('mo-detail')">close</button>
+    <button class="btn btn-p" onclick="openEdit('${id}')">edit →</button>
+  `;
+  document.getElementById('mo-detail').classList.add('open');
+}
+
+async function openEdit(id){
+  const d = await api(`/applications/${id}`); if(!d) return;
+  closeMo('mo-detail');
+  document.getElementById('mo-title').textContent = `// edit — ${d.company}`;
+  document.getElementById('mo-body').innerHTML = `
+    <div class="fg">
+      <div class="fi"><label>Position</label><input id="e-pos" type="text" value="${esc(d.position||'')}"></div>
+      <div class="fi"><label>Company</label><input id="e-co" type="text" value="${esc(d.company||'')}"></div>
+      <div class="fi"><label>Source</label><select id="e-src">${srcOpts(d.source)}</select></div>
+      <div class="fi"><label>Applied At</label><input id="e-dat" type="date" value="${d.applied_at?d.applied_at.slice(0,10):''}"></div>
+      <div class="fi"><label>Match Score</label><input id="e-ms" type="number" min="0" max="100" value="${d.match_score||''}"></div>
+      <div class="fi"><label>Status</label><select id="e-st">${stOpts(d.current_status)}</select></div>
+      <div class="fi s2"><label>Rejected At</label><input id="e-rej" type="date" value="${d.rejected_at?d.rejected_at.slice(0,10):''}"></div>
+      <div class="fi s2"><label>Last Contact</label><input id="e-lc" type="date" value="${d.last_contact_at?d.last_contact_at.slice(0,10):''}"></div>
+      <div class="fi s2"><label>Link</label><input id="e-lnk" type="url" value="${esc(d.link||'')}"></div>
+      <div class="fi s2"><label>Notes</label><textarea id="e-nt" rows="4">${esc(d.notes||'')}</textarea></div>
+    </div>
+  `;
+  document.getElementById('mo-footer').innerHTML = `<button class="btn btn-g" onclick="closeMo('mo-detail')">cancel</button><button class="btn btn-p" onclick="submitEdit('${id}')">save →</button>`;
+  document.getElementById('mo-detail').classList.add('open');
+}
+
+async function submitEdit(id){
+  const b = {
+    position:document.getElementById('e-pos').value,company:document.getElementById('e-co').value,
+    source:document.getElementById('e-src').value,applied_at:document.getElementById('e-dat').value||null,
+    match_score:document.getElementById('e-ms').value||null,current_status:document.getElementById('e-st').value,
+    rejected_at:document.getElementById('e-rej').value||null,last_contact_at:document.getElementById('e-lc').value||null,
+    link:document.getElementById('e-lnk').value||null,notes:document.getElementById('e-nt').value||null
+  };
+  try{ await api(`/applications/${id}`,'PUT',b); closeMo('mo-detail'); toast('updated ✓'); loadApps(); cache=null; }
+  catch(e){ toast('update failed',true); }
+}
+
+function openAdd(){
+  document.getElementById('f-dat').value = new Date().toISOString().slice(0,10);
+  document.getElementById('mo-add').classList.add('open');
+}
+
+async function submitAdd(){
+  const b = {
+    position:document.getElementById('f-pos').value,company:document.getElementById('f-co').value,
+    source:document.getElementById('f-src').value,applied_at:document.getElementById('f-dat').value||null,
+    match_score:document.getElementById('f-ms').value||null,current_status:document.getElementById('f-st').value,
+    link:document.getElementById('f-lnk').value||null,job_description:document.getElementById('f-jd').value||null,
+    cover_letter:document.getElementById('f-cl').value||null,notes:document.getElementById('f-nt').value||null
+  };
+  if(!b.position||!b.company){ toast('position and company required',true); return; }
+  try{ await api('/applications','POST',b); closeMo('mo-add'); toast('added ✓'); loadApps(); cache=null; }
+  catch(e){ toast('add failed',true); }
+}
+
+async function addEvent(appId){
+  closeMo('mo-detail');
+  document.getElementById('mo-title').textContent = '// add event';
+  document.getElementById('mo-body').innerHTML = `
+    <div class="fg">
+      <div class="fi"><label>Status *</label><select id="ev-st">${stOpts('')}</select></div>
+      <div class="fi"><label>Scheduled At</label><input id="ev-sc" type="datetime-local"></div>
+      <div class="fi"><label>Occurred At</label><input id="ev-oc" type="date"></div>
+      <div class="fi s2"><label>Notes</label><textarea id="ev-nt" rows="3"></textarea></div>
+    </div>
+  `;
+  document.getElementById('mo-footer').innerHTML = `<button class="btn btn-g" onclick="closeMo('mo-detail')">cancel</button><button class="btn btn-p" onclick="submitEvent('${appId}')">save →</button>`;
+  document.getElementById('mo-detail').classList.add('open');
+}
+
+async function submitEvent(appId){
+  const b = {
+    status:document.getElementById('ev-st').value,
+    scheduled_at:document.getElementById('ev-sc').value||null,
+    occurred_at:document.getElementById('ev-oc').value||null,
+    notes:document.getElementById('ev-nt').value||null
+  };
+  try{ await api(`/applications/${appId}/events`,'POST',b); closeMo('mo-detail'); toast('event added ✓'); loadApps(); cache=null; }
+  catch(e){ toast('add event failed',true); }
+}
+
+// ── RESUME TAB ──
+async function loadResume(){
+  const data = await api('/resume');
+  masterResume = data?.resume || JSON.parse(JSON.stringify(DEFAULT_RESUME));
+  renderResumeEditor(masterResume);
+}
+
+function renderResumeEditor(r){
+  const cfg = r.config || { marginTop: 900, nameSize: 36, sectionSize: 22, bodySize: 20 };
+  const ed = document.getElementById('resume-editor');
+
+  // ── helpers for dynamic list sections ──
+  function expCards(items){
+    return (items||[]).map((e,i)=>`
+      <div class="rcard" data-idx="${i}" id="rexp-card-${i}">
+        <div class="rcard-hd">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">entry ${i+1}</span>
+          <button class="rcard-rm" onclick="removeResumeItem('experience',${i})">✕ remove</button>
+        </div>
+        <div class="rcard-grid">
+          <div class="rcard-field"><label>Role</label><input type="text" id="rexp-${i}-role" value="${esc(e.role||'')}"></div>
+          <div class="rcard-field"><label>Company</label><input type="text" id="rexp-${i}-company" value="${esc(e.company||'')}"></div>
+          <div class="rcard-field"><label>Dates</label><input type="text" id="rexp-${i}-dates" value="${esc(e.dates||'')}"></div>
+        </div>
+        <div class="rcard-field" style="margin-top:8px"><label>Bullets <span style="font-weight:300;text-transform:none;color:var(--text3)">(one per line)</span></label><textarea id="rexp-${i}-bullets" rows="4">${esc((e.bullets||[]).join('\n'))}</textarea></div>
+      </div>`).join('');
+  }
+
+  function eduCards(items){
+    return (items||[]).map((e,i)=>`
+      <div class="rcard" data-idx="${i}">
+        <div class="rcard-hd">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">entry ${i+1}</span>
+          <button class="rcard-rm" onclick="removeResumeItem('education',${i})">✕ remove</button>
+        </div>
+        <div class="rcard-grid">
+          <div class="rcard-field"><label>Degree</label><input type="text" id="redu-${i}-degree" value="${esc(e.degree||'')}"></div>
+          <div class="rcard-field"><label>Institution</label><input type="text" id="redu-${i}-institution" value="${esc(e.institution||'')}"></div>
+          <div class="rcard-field"><label>Dates</label><input type="text" id="redu-${i}-dates" value="${esc(e.dates||'')}"></div>
+        </div>
+        <div class="rcard-field" style="margin-top:8px"><label>Note</label><textarea id="redu-${i}-note" rows="3">${esc(e.note||'')}</textarea></div>
+      </div>`).join('');
+  }
+
+  function projCards(items){
+    return (items||[]).map((p,i)=>`
+      <div class="rcard" data-idx="${i}">
+        <div class="rcard-hd">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">project ${i+1}</span>
+          <button class="rcard-rm" onclick="removeResumeItem('projects',${i})">✕ remove</button>
+        </div>
+        <div class="rcard-field"><label>Name</label><input type="text" id="rproj-${i}-name" value="${esc(p.name||'')}"></div>
+        <div class="rcard-field" style="margin-top:8px"><label>Description</label><textarea id="rproj-${i}-description" rows="2">${esc(p.description||'')}</textarea></div>
+        <div class="rcard-field" style="margin-top:8px"><label>Bullets <span style="font-weight:300;text-transform:none;color:var(--text3)">(one per line)</span></label><textarea id="rproj-${i}-bullets" rows="3">${esc((p.bullets||[]).join('\n'))}</textarea></div>
+      </div>`).join('');
+  }
+
+  function skillCards(skillsObj){
+    return Object.entries(skillsObj||{}).map(([k,v],i)=>`
+      <div class="rcard" data-idx="${i}">
+        <div class="rcard-hd">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">category ${i+1}</span>
+          <button class="rcard-rm" onclick="removeResumeItem('skills',${i})">✕ remove</button>
+        </div>
+        <div class="rcard-grid">
+          <div class="rcard-field"><label>Category Name</label><input type="text" id="rsk-${i}-key" value="${esc(k)}"></div>
+          <div class="rcard-field"><label>Skills (comma-separated)</label><input type="text" id="rsk-${i}-val" value="${esc(v)}"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  ed.innerHTML = `
+    <!-- LAYOUT SETTINGS -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// document layout settings</span>
+      </div>
+      <div class="resume-content">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">
+          <div class="rcard-field"><label>Page Margin Top <span style="font-weight:300;text-transform:none">(twips)</span></label><input type="number" id="cfg-marginTop" value="${cfg.marginTop}" min="0" max="2000" step="50"></div>
+          <div class="rcard-field"><label>Name Font Size <span style="font-weight:300;text-transform:none">(half-pts)</span></label><input type="number" id="cfg-nameSize" value="${cfg.nameSize}" min="20" max="72" step="1"></div>
+          <div class="rcard-field"><label>Section Font Size <span style="font-weight:300;text-transform:none">(half-pts)</span></label><input type="number" id="cfg-sectionSize" value="${cfg.sectionSize}" min="14" max="48" step="1"></div>
+          <div class="rcard-field"><label>Body Font Size <span style="font-weight:300;text-transform:none">(half-pts)</span></label><input type="number" id="cfg-bodySize" value="${cfg.bodySize}" min="14" max="36" step="1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// header & contact</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('rh-content','rh-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="rh-content">
+        <div style="font-size:18px;font-weight:600;color:var(--text)">${esc(r.header.name)}</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--accent);margin:2px 0">${esc(r.header.title)}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:6px">${esc(r.header.location)} | ${esc(r.header.email)} | ${esc(r.header.phone)}</div>
+        <div style="font-size:12px;color:var(--text3)">${esc(r.header.github)} | ${esc(r.header.website||'')} | ${esc(r.header.linkedin)}</div>
+      </div>
+      <div class="resume-content editing" id="rh-edit" style="display:none">
+        ${headerFields(r.header)}
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// summary</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('rs-content','rs-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="rs-content">${esc(r.summary)}</div>
+      <div class="resume-content editing" id="rs-edit" style="display:none">
+        <textarea id="rf-summary" rows="4">${esc(r.summary)}</textarea>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// work experience</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('re-content','re-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="re-content">
+        ${r.experience.map(e=>`
+          <div class="resume-item">
+            <div class="resume-item-title">${esc(e.role)}</div>
+            <div class="resume-item-subtitle">${esc(e.company)} | ${esc(e.dates)}</div>
+            <ul class="resume-item-bullets">${e.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+          </div>
+        `).join('')}
+      </div>
+      <div class="resume-content editing" id="re-edit" style="display:none">
+        <div id="rexp-cards">${expCards(r.experience)}</div>
+        <button class="rcard-add" onclick="addResumeItem('experience')">+ add experience</button>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// key projects</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('rp-content','rp-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="rp-content">
+        ${r.projects.map(p=>`<div class="resume-item"><div class="resume-item-title">${esc(p.name)}</div><div style="font-size:12px;color:var(--text2)">${esc(p.description)}</div></div>`).join('')}
+      </div>
+      <div class="resume-content editing" id="rp-edit" style="display:none">
+        <div id="rproj-cards">${projCards(r.projects)}</div>
+        <button class="rcard-add" onclick="addResumeItem('projects')">+ add project</button>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// technical skills</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('rsk-content','rsk-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="rsk-content">
+        ${Object.entries(r.skills).map(([k,v])=>`<div style="margin-bottom:4px"><span style="font-family:var(--mono);font-size:11px;color:var(--accent)">${k}:</span> <span style="font-size:12px;color:var(--text2)">${esc(v)}</span></div>`).join('')}
+      </div>
+      <div class="resume-content editing" id="rsk-edit" style="display:none">
+        <div id="rsk-cards">${skillCards(r.skills)}</div>
+        <button class="rcard-add" onclick="addResumeItem('skills')">+ add skill category</button>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// education</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('redu-content','redu-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="redu-content">
+        ${r.education.map(e=>`<div class="resume-item"><div class="resume-item-title">${esc(e.degree)}</div><div class="resume-item-subtitle">${esc(e.institution)} | ${esc(e.dates)}</div>${e.note?`<div style="font-size:12px;color:var(--text3);white-space:pre-wrap;">${esc(e.note)}</div>`:''}</div>`).join('')}
+      </div>
+      <div class="resume-content editing" id="redu-edit" style="display:none">
+        <div id="redu-cards">${eduCards(r.education)}</div>
+        <button class="rcard-add" onclick="addResumeItem('education')">+ add education</button>
+      </div>
+    </div>
+
+    <!-- LANGUAGES -->
+    <div class="resume-section">
+      <div class="resume-section-header">
+        <span class="resume-section-title">// languages</span>
+        <button class="resume-edit-btn" onclick="toggleResumeEdit('rl-content','rl-edit')">edit</button>
+      </div>
+      <div class="resume-content" id="rl-content">${esc(r.languages)}</div>
+      <div class="resume-content editing" id="rl-edit" style="display:none">
+        <textarea id="rf-languages" rows="2">${esc(r.languages)}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function headerFields(h){
+  return Object.entries(h).map(([k,v])=>
+    `<div style="margin-bottom:8px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px;text-transform:uppercase">${k}</div>
+      <input id="rf-header-${k}" type="text" value="${esc(v)}" style="width:100%;background:var(--bg1);border:1px solid var(--border);color:var(--text);padding:6px 10px;font-family:var(--mono);font-size:12px;outline:none;">
+    </div>`
+  ).join('');
+}
+
+function toggleResumeEdit(contentId, editId){
+  const c = document.getElementById(contentId);
+  const e = document.getElementById(editId);
+  if(!c||!e) return;
+  const isEditing = e.style.display !== 'none';
+  c.style.display = isEditing ? '' : 'none';
+  e.style.display = isEditing ? 'none' : '';
+}
+
+async function saveResume(){
+  const btn = document.getElementById('save-resume-btn');
+  btn.textContent = 'saving...'; btn.disabled = true;
+  try {
+    const r = JSON.parse(JSON.stringify(masterResume));
+    // ensure config exists with defaults before collecting
+    if(!r.config) r.config = { marginTop: 900, nameSize: 36, sectionSize: 22, bodySize: 20 };
+    _collectResumeFields(r);
+
+    await api('/resume', 'PUT', { resume: r });
+    masterResume = r;
+    renderResumeEditor(r);
+    toast('resume saved ✓');
+  } catch(e) {
+    toast('save failed: ' + e.message, true);
+  }
+  btn.textContent = 'save resume →'; btn.disabled = false;
+}
+
+// ── DYNAMIC LIST ITEM ADD/REMOVE ──
+function addResumeItem(section){
+  const r = JSON.parse(JSON.stringify(masterResume));
+  if(section === 'experience'){
+    r.experience.push({ role:'', company:'', dates:'', bullets:[] });
+  } else if(section === 'education'){
+    r.education.push({ degree:'', institution:'', dates:'', note:'' });
+  } else if(section === 'projects'){
+    r.projects.push({ name:'', description:'', bullets:[] });
+  } else if(section === 'skills'){
+    r.skills['New Category ' + (Object.keys(r.skills).length + 1)] = '';
+  }
+  _collectResumeFields(r);
+  masterResume = r;
+  renderResumeEditor(r);
+  const sectionMap = { experience:['re-content','re-edit'], education:['redu-content','redu-edit'], projects:['rp-content','rp-edit'], skills:['rsk-content','rsk-edit'] };
+  const ids = sectionMap[section];
+  if(ids){ document.getElementById(ids[0]).style.display='none'; document.getElementById(ids[1]).style.display=''; }
+}
+
+function removeResumeItem(section, idx){
+  const r = JSON.parse(JSON.stringify(masterResume));
+  _collectResumeFields(r);
+  if(section === 'experience') r.experience.splice(idx, 1);
+  else if(section === 'education') r.education.splice(idx, 1);
+  else if(section === 'projects') r.projects.splice(idx, 1);
+  else if(section === 'skills'){ const keys = Object.keys(r.skills); if(keys[idx] !== undefined) delete r.skills[keys[idx]]; }
+  masterResume = r;
+  renderResumeEditor(r);
+  const sectionMap = { experience:['re-content','re-edit'], education:['redu-content','redu-edit'], projects:['rp-content','rp-edit'], skills:['rsk-content','rsk-edit'] };
+  const ids = sectionMap[section];
+  if(ids){ document.getElementById(ids[0]).style.display='none'; document.getElementById(ids[1]).style.display=''; }
+}
+
+// collect all dynamic-form field values into r (mutates r in place)
+function _collectResumeFields(r){
+  // config
+  const cfgMargin = document.getElementById('cfg-marginTop');
+  const cfgName   = document.getElementById('cfg-nameSize');
+  const cfgSec    = document.getElementById('cfg-sectionSize');
+  const cfgBody   = document.getElementById('cfg-bodySize');
+  if(cfgMargin) r.config = { marginTop: parseInt(cfgMargin.value)||900, nameSize: parseInt(cfgName.value)||36, sectionSize: parseInt(cfgSec.value)||22, bodySize: parseInt(cfgBody.value)||20 };
+
+  // header
+  if(document.getElementById('rf-header-name')){
+    Object.keys(r.header).forEach(k=>{ const el=document.getElementById(`rf-header-${k}`); if(el) r.header[k]=el.value; });
+  }
+  // summary
+  const rfSum = document.getElementById('rf-summary'); if(rfSum) r.summary = rfSum.value;
+
+  // experience — dynamic cards
+  const expCount = document.querySelectorAll('#rexp-cards .rcard').length;
+  if(expCount > 0){
+    r.experience = [];
+    for(let i=0;i<expCount;i++){
+      const role     = (document.getElementById(`rexp-${i}-role`)    ||{}).value||'';
+      const company  = (document.getElementById(`rexp-${i}-company`) ||{}).value||'';
+      const dates    = (document.getElementById(`rexp-${i}-dates`)   ||{}).value||'';
+      const bullRaw  = (document.getElementById(`rexp-${i}-bullets`) ||{}).value||'';
+      const bullets  = bullRaw.split('\n').map(s=>s.trim()).filter(Boolean);
+      r.experience.push({ role, company, dates, bullets });
+    }
+  }
+
+  // education — dynamic cards
+  const eduCount = document.querySelectorAll('#redu-cards .rcard').length;
+  if(eduCount > 0){
+    r.education = [];
+    for(let i=0;i<eduCount;i++){
+      const degree      = (document.getElementById(`redu-${i}-degree`)      ||{}).value||'';
+      const institution = (document.getElementById(`redu-${i}-institution`) ||{}).value||'';
+      const dates       = (document.getElementById(`redu-${i}-dates`)       ||{}).value||'';
+      const note        = (document.getElementById(`redu-${i}-note`)        ||{}).value||'';
+      r.education.push({ degree, institution, dates, note });
+    }
+  }
+
+  // projects — dynamic cards
+  const projCount = document.querySelectorAll('#rproj-cards .rcard').length;
+  if(projCount > 0){
+    r.projects = [];
+    for(let i=0;i<projCount;i++){
+      const name        = (document.getElementById(`rproj-${i}-name`)        ||{}).value||'';
+      const description = (document.getElementById(`rproj-${i}-description`) ||{}).value||'';
+      const bullRaw     = (document.getElementById(`rproj-${i}-bullets`)     ||{}).value||'';
+      const bullets     = bullRaw.split('\n').map(s=>s.trim()).filter(Boolean);
+      r.projects.push({ name, description, bullets });
+    }
+  }
+
+  // skills — dynamic cards
+  const skCount = document.querySelectorAll('#rsk-cards .rcard').length;
+  if(skCount > 0){
+    r.skills = {};
+    for(let i=0;i<skCount;i++){
+      const key = (document.getElementById(`rsk-${i}-key`) ||{}).value||'';
+      const val = (document.getElementById(`rsk-${i}-val`) ||{}).value||'';
+      if(key) r.skills[key] = val;
+    }
+  }
+
+  // languages
+  const rfLang = document.getElementById('rf-languages'); if(rfLang) r.languages = rfLang.value;
+}
+
+// ── PDF GENERATION ──
+// ── CV DOCX BUILDER ─────────────────────────────────────────────
+// CV generation — update this object with your own data
+// Colors, fonts, justification, tab stops all match original XML
+
+function buildCvDocx(r) {
+  // docx.js is loaded globally from CDN as window.docx
+  const {
+    Document, Packer, Paragraph, TextRun, PageBreak,
+    AlignmentType, BorderStyle, WidthType, LevelFormat,
+    TabStopType, TabStopPosition
+  } = window.docx;
+
+  // ── CONSTANTS (from original XML, overridable via r.config) ──
+  const config    = r.config || {};
+  const FONT       = 'Arial';
+  const C_BLUE     = '1A56A0';
+  const C_BLACK    = '1A1A1A';
+  const C_GRAY     = '555555';
+  const SZ_NAME    = config.nameSize    || 36;
+  const SZ_TITLE   = 22;
+  const SZ_CONTACT = 18;
+  const SZ_SECTION = config.sectionSize || 22;
+  const SZ_BODY    = config.bodySize    || 20;
+  const SZ_BULLET  = 19;
+  const SZ_DATE    = 19;
+  const PAGE_W     = 11906;
+  const PAGE_H     = 16838;
+  const CONTENT_W  = 9906;
+  const TAB_RIGHT  = CONTENT_W;
+
+  const noBorder  = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+
+  // ── HELPERS ──
+  function secHeader(text) {
+    return new Paragraph({
+      spacing: { before: 180, after: 80 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: C_BLUE, space: 1 } },
+      children: [new TextRun({ text, font: FONT, bold: true, size: SZ_SECTION, color: C_BLUE, allCaps: true })]
+    });
+  }
+
+  function roleHeader(title, date) {
+    return new Paragraph({
+      tabStops: [{ type: TabStopType.RIGHT, position: TAB_RIGHT }],
+      alignment: AlignmentType.BOTH,
+      spacing: { after: 40 },
+      children: [
+        new TextRun({ text: title, font: FONT, bold: true, color: C_BLACK, size: SZ_BODY }),
+        new TextRun({ text: '\t' + date, font: FONT, color: C_GRAY, size: SZ_DATE }),
+      ]
+    });
+  }
+
+  function subHead(text) {
+    return new Paragraph({
+      alignment: AlignmentType.BOTH,
+      spacing: { after: 50 },
+      indent: { right: 834 },
+      children: [new TextRun({ text, font: FONT, italics: true, color: C_GRAY, size: 18 })]
+    });
+  }
+
+  function bul(text, indRight) {
+    indRight = indRight || 1401;
+    return new Paragraph({
+      numbering: { reference: 'bullets', level: 0 },
+      alignment: AlignmentType.BOTH,
+      spacing: { after: 55 },
+      indent: { right: indRight },
+      children: [new TextRun({ text, font: FONT, color: C_BLACK, size: SZ_BULLET })]
+    });
+  }
+
+  function skillRow(key, val) {
+    return new Paragraph({
+      alignment: AlignmentType.BOTH,
+      spacing: { after: 55 },
+      children: [
+        new TextRun({ text: key + ': ', font: FONT, bold: true, color: C_BLACK, size: SZ_BULLET }),
+        new TextRun({ text: val, font: FONT, color: C_BLACK, size: SZ_BULLET }),
+      ]
+    });
+  }
+
+  function projName(text) {
+    return new Paragraph({
+      alignment: AlignmentType.BOTH,
+      spacing: { before: 100, after: 40 },
+      keepNext: true,
+      children: [new TextRun({ text, font: FONT, bold: true, color: C_BLACK, size: SZ_BODY })]
+    });
+  }
+
+  function gap(after) {
+    return new Paragraph({ spacing: { after: after || 60 } });
+  }
+
+  const h = r.header || {};
+  const children = [];
+
+  // ── HEADER ──
+  children.push(new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { after: 60 },
+    children: [new TextRun({ text: (h.name || '').toUpperCase(), font: FONT, bold: true, size: SZ_NAME, color: C_BLACK })]
+  }));
+  children.push(new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { after: 30 },
+    children: [new TextRun({ text: h.title || '', font: FONT, size: SZ_TITLE, color: C_GRAY })]
+  }));
+  const { ExternalHyperlink } = window.docx;
+  children.push(new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { after: 40 },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: C_BLUE, space: 1 } },
+    children: [
+      new TextRun({ text: (h.location||'') + '  |  ' + (h.email||'') + '  |  ' + (h.phone||'') + '  |  ', font: FONT, size: SZ_CONTACT, color: C_GRAY }),
+      new ExternalHyperlink({
+        link: 'https://github.com/[YOUR_GITHUB]',
+        children: [new TextRun({ text: 'GitHub', font: FONT, size: SZ_CONTACT, color: C_BLUE, underline: {} })]
+      }),
+      new TextRun({ text: '  |  ', font: FONT, size: SZ_CONTACT, color: C_GRAY }),
+      new ExternalHyperlink({
+        link: 'https://www.linkedin.com/in/[YOUR_LINKEDIN]/',
+        children: [new TextRun({ text: 'LinkedIn', font: FONT, size: SZ_CONTACT, color: C_BLUE, underline: {} })]
+      }),
+      new TextRun({ text: '  |  ', font: FONT, size: SZ_CONTACT, color: C_GRAY }),
+      new ExternalHyperlink({
+        link: 'https://[YOUR_WEBSITE]/',
+        children: [new TextRun({ text: 'Website', font: FONT, size: SZ_CONTACT, color: C_BLUE, underline: {} })]
+      }),
+    ]
+  }));
+
+  // ── SUMMARY ──
+  children.push(secHeader('Professional Summary'));
+  children.push(new Paragraph({
+    alignment: AlignmentType.BOTH,
+    spacing: { after: 60 },
+    children: [new TextRun({ text: r.summary || '', font: FONT, color: C_BLACK, size: SZ_BULLET })]
+  }));
+
+  // ── SKILLS ──
+  children.push(secHeader('Technical Skills'));
+  const skills = r.skills || {};
+  const skillEntries = typeof skills === 'object' && !Array.isArray(skills) ? Object.entries(skills) : [];
+  skillEntries.forEach(([k, v]) => children.push(skillRow(k, v)));
+
+  // ── EXPERIENCE ──
+  children.push(secHeader('Work Experience'));
+  (r.experience || []).forEach((job, ji) => {
+    children.push(roleHeader(job.role + ' | ' + job.company, job.dates));
+    if (job.sub) children.push(subHead(job.sub));
+    (job.bullets || []).forEach(b => children.push(bul(b)));
+    children.push(gap(80));
+  });
+
+  // ── PAGE BREAK before Projects ──
+  children.push(new Paragraph({ children: [new PageBreak()] }));
+
+  // ── PROJECTS ──
+  children.push(secHeader('Projects'));
+  (r.projects || []).forEach((proj, pi) => {
+    children.push(projName(proj.name));
+    const bullets = (proj.bullets && proj.bullets.length) ? proj.bullets : (proj.description ? [proj.description] : []);
+    bullets.forEach(b => children.push(bul(b)));
+    if (pi < (r.projects.length - 1)) children.push(gap(60));
+  });
+
+  // ── EDUCATION ──
+  children.push(secHeader('Education'));
+  (r.education || []).forEach((edu) => {
+    children.push(roleHeader(edu.degree + ' | ' + edu.institution, edu.dates));
+    if (edu.note) children.push(subHead(edu.note));
+    children.push(gap(40));
+  });
+
+  // ── LANGUAGES ──
+  children.push(secHeader('Languages'));
+  const langText = r.languages || '';
+  // Parse "English: X | Italian: Y | Persian: Z" and bold the keys
+  const langParts = langText.split('|').map(p => p.trim());
+  const langRuns = [];
+  langParts.forEach((part, i) => {
+    const colonIdx = part.indexOf(':');
+    if (colonIdx > -1) {
+      langRuns.push(new TextRun({ text: part.slice(0, colonIdx + 1) + ' ', font: FONT, bold: true, color: C_BLACK, size: SZ_BULLET }));
+      langRuns.push(new TextRun({ text: part.slice(colonIdx + 1).trim(), font: FONT, color: C_BLACK, size: SZ_BULLET }));
+    } else {
+      langRuns.push(new TextRun({ text: part, font: FONT, color: C_BLACK, size: SZ_BULLET }));
+    }
+    if (i < langParts.length - 1) {
+      langRuns.push(new TextRun({ text: '   |   ', font: FONT, color: C_GRAY, size: SZ_BULLET }));
+    }
+  });
+  children.push(new Paragraph({ spacing: { after: 0 }, children: langRuns }));
+
+  // ── BUILD DOCUMENT ──
+  const doc = new Document({
+    numbering: {
+      config: [{
+        reference: 'bullets',
+        levels: [{
+          level: 0,
+          format: LevelFormat.BULLET,
+          text: '\u2022',
+          alignment: AlignmentType.LEFT,
+          style: {
+            paragraph: {
+              alignment: AlignmentType.BOTH,
+              indent: { left: 360, hanging: 180 },
+            },
+            run: { font: FONT, size: SZ_BULLET, color: C_BLACK }
+          }
+        }]
+      }]
+    },
+    sections: [{
+      properties: {
+        page: {
+          size:   { width: PAGE_W, height: PAGE_H },
+          margin: { top: config.marginTop || 900, bottom: 900, left: 1000, right: 1000 }
+        }
+      },
+      children
+    }]
+  });
+
+  return doc;
+}
+
+async function downloadMasterDocx() {
+  const r = masterResume || DEFAULT_RESUME;
+  toast('Building CV...');
+  try {
+    const { Packer } = window.docx;
+    const doc = buildCvDocx(r);
+    const blob = await Packer.toBlob(doc);
+    triggerDownload(blob, 'CV.docx');
+    toast('CV downloaded \u2713');
+  } catch(e) {
+    toast('Error: ' + e.message, true);
+    console.error(e);
+  }
+}
+
+async function downloadTailoredDocx(id) {
+  toast('Loading tailored resume...');
+  const d = await api('/applications/' + id);
+  if (!d || !d.tailored_resume) { toast('No tailored resume found', true); return; }
+  let tailored;
+  try { tailored = JSON.parse(d.tailored_resume); } catch(e) { toast('Invalid data', true); return; }
+  const r = JSON.parse(JSON.stringify(masterResume || DEFAULT_RESUME));
+  if (tailored.experience) r.experience = tailored.experience;
+  if (tailored.projects)   r.projects   = tailored.projects;
+  const fname = 'CV_' + (d.company || 'tailored').replace(/[^a-zA-Z0-9]/g, '_') + '.docx';
+  toast('Building tailored CV...');
+  try {
+    const { Packer } = window.docx;
+    const doc = buildCvDocx(r);
+    const blob = await Packer.toBlob(doc);
+    triggerDownload(blob, fname);
+    toast('Tailored CV downloaded \u2713');
+  } catch(e) {
+    toast('Error: ' + e.message, true);
+    console.error(e);
+  }
+}
+
+// ── KNOWLEDGE BASE ──
+async function loadKb(){
+  const data = await api('/kb');
+  renderKbGrid(data?.chunks || []);
+}
+
+function renderKbGrid(chunks){
+  const catColors = {experience:'kb-cat-experience',project:'kb-cat-project',skill:'kb-cat-skill',education:'kb-cat-education',course:'kb-cat-course',general:'kb-cat-general'};
+  const el = document.getElementById('kb-grid');
+  if(!chunks.length){
+    el.innerHTML = `<div class="em">// no chunks yet — add your first knowledge base entry above</div>`;
+    return;
+  }
+  // Store chunks for safe lookup by id
+  window._kbChunks = {};
+  chunks.forEach(function(c){ window._kbChunks[String(c.id)] = c; });
+
+  el.innerHTML = `<div class="kb-grid">${chunks.map(c=>`
+    <div class="kb-card">
+      <div class="kb-card-header">
+        <div>
+          <div class="kb-card-cat"><span class="kb-cat-badge ${catColors[c.category]||'kb-cat-general'}">${c.category}</span></div>
+          <div class="kb-card-title">${esc(c.title||'(untitled)')}</div>
+        </div>
+      </div>
+      <div class="kb-card-content">${esc(c.content)}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:6px">${new Date(c.created_at).toLocaleDateString('en-GB')}</div>
+      <div class="kb-card-actions">
+        <button class="kb-edit-btn" data-kbid="${c.id}">edit</button>
+        <button class="kb-del-btn" data-kbid="${c.id}">delete</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  // Bind edit/delete events after render
+  el.querySelectorAll('.kb-edit-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { editKbChunk(btn.dataset.kbid); });
+  });
+  el.querySelectorAll('.kb-del-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { deleteKbChunk(btn.dataset.kbid); });
+  });
+}
+
+function toggleKbForm(){
+  const form = document.getElementById('kb-form');
+  const isVisible = form.style.display !== 'none';
+  form.style.display = isVisible ? 'none' : 'block';
+  if(!isVisible){
+    document.getElementById('kb-edit-id').value = '';
+    document.getElementById('kb-title').value = '';
+    document.getElementById('kb-content').value = '';
+    document.getElementById('kb-cat').value = 'experience';
+    document.getElementById('kb-form-title').textContent = '// add new chunk';
+    document.getElementById('kb-save-btn').textContent = 'save chunk →';
+    document.getElementById('kb-save-status').textContent = '';
+  }
+}
+
+function editKbChunk(id){
+  const c = window._kbChunks && window._kbChunks[String(id)];
+  if(!c){ toast('Chunk not found. Reload the page.', true); return; }
+  const form = document.getElementById('kb-form');
+  form.style.display = 'block';
+  document.getElementById('kb-edit-id').value = c.id;
+  document.getElementById('kb-cat').value = c.category || 'general';
+  document.getElementById('kb-title').value = c.title || '';
+  document.getElementById('kb-content').value = c.content || '';
+  document.getElementById('kb-form-title').textContent = '// edit chunk';
+  document.getElementById('kb-save-btn').textContent = 'update chunk →';
+  document.getElementById('kb-save-status').textContent = '';
+  form.scrollIntoView({behavior:'smooth'});
+}
+
+async function saveKbChunk(){
+  const editId = document.getElementById('kb-edit-id').value;
+  const category = document.getElementById('kb-cat').value;
+  const title = document.getElementById('kb-title').value.trim();
+  const content = document.getElementById('kb-content').value.trim();
+  if(!content){ toast('Content is required', true); return; }
+
+  const btn = document.getElementById('kb-save-btn');
+  const status = document.getElementById('kb-save-status');
+  btn.disabled = true; btn.textContent = 'embedding...';
+  status.textContent = 'getting embedding from Gemini...';
+  status.style.color = 'var(--text3)';
+
+  try {
+    const method = editId ? 'PUT' : 'POST';
+    const path = editId ? `/kb/${editId}` : '/kb';
+    await api(path, method, { category, title, content });
+    toast(editId ? 'chunk updated ✓' : 'chunk added ✓');
+    toggleKbForm();
+    loadKb();
+  } catch(e) {
+    toast('save failed: ' + e.message, true);
+    status.textContent = 'failed';
+    status.style.color = 'var(--red)';
+  }
+  btn.disabled = false; btn.textContent = editId ? 'update chunk →' : 'save chunk →';
+  status.textContent = '';
+}
+
+async function deleteKbChunk(id){
+  if(!confirm('Delete this knowledge base chunk?')) return;
+  try { await api(`/kb/${id}`, 'DELETE'); toast('deleted ✓'); loadKb(); }
+  catch(e) { toast('delete failed', true); }
+}
+
+// ── WORD CLOUD ──
+function renderWordCloud(){
+  if(!cache||!cache.textsData) return;
+  const filter = document.getElementById('wc-filter').value;
+  let items = cache.textsData;
+  if(filter==='applied') items=items.filter(i=>i.current_status==='applied');
+  else if(filter==='advanced') items=items.filter(i=>['hr_interview','technical','offer'].includes(i.current_status));
+  else if(filter==='rejected') items=items.filter(i=>['rejected','rejected_technical'].includes(i.current_status));
+  else if(filter==='ghost') items=items.filter(i=>i.current_status==='ghost');
+  const textCorpus = items.map(i=>i.job_description||'').join(' ');
+  const counts = {};
+  TECH_DICTIONARY.forEach(tech=>{
+    const regex = new RegExp('\\b'+tech.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+    const matches = textCorpus.match(regex);
+    if(matches) counts[tech]=matches.length;
+  });
+  const words = Object.keys(counts).map(word=>({name:word,value:counts[word]})).sort((a,b)=>b.value-a.value);
+  if(!wcChart) wcChart = echarts.init(document.getElementById('ch-wordcloud'));
+  wcChart.clear();
+  if(!words.length){
+    wcChart.setOption({title:{text:'// no tech keywords found',left:'center',top:'center',textStyle:{color:'var(--text3)',fontFamily:'IBM Plex Mono',fontSize:12,fontWeight:'normal'}}});
+    return;
+  }
+  const colors=['#00d4aa','#4d9fff','#ffd166','#a78bfa','#ff8c42','#e8e8e8'];
+  wcChart.setOption({tooltip:{show:true,backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11}},series:[{type:'wordCloud',shape:'circle',left:'center',top:'center',width:'90%',height:'90%',sizeRange:[12,60],rotationRange:[-45,45],rotationStep:45,gridSize:8,drawOutOfBound:false,textStyle:{fontFamily:'IBM Plex Mono',fontWeight:'bold',color:()=>colors[Math.floor(Math.random()*colors.length)]},emphasis:{focus:'self',textStyle:{textShadowBlur:10,textShadowColor:'#00d4aa'}},data:words}]});
+}
+
+// ── ANALYTICS ──
+async function loadAnalytics(){
+  if(!cache) cache = await api(`/stats?_t=${Date.now()}`);
+  const d=cache,o=d.overview;
+  const total=parseInt(o.total)||1;
+  const responded=parseInt(o.hr_interview)+parseInt(o.technical)+parseInt(o.offer)+parseInt(o.rejected)+parseInt(o.rejected_technical||0);
+  document.getElementById('an-kpi').innerHTML=`<div class="ib"><div class="ib-l">Response Rate</div><div class="ib-v" style="color:var(--accent)">${((responded/total)*100).toFixed(1)}%</div></div><div class="ib"><div class="ib-l">HR → Technical</div><div class="ib-v" style="color:var(--blue)">${o.hr_interview>0?((parseInt(o.technical)/parseInt(o.hr_interview))*100).toFixed(1):0}%</div></div><div class="ib"><div class="ib-l">Technical → Offer</div><div class="ib-v" style="color:var(--purple)">${o.technical>0?((parseInt(o.offer)/parseInt(o.technical))*100).toFixed(1):0}%</div></div><div class="ib"><div class="ib-l">Ghost Rate</div><div class="ib-v" style="color:var(--text3)">${((parseInt(o.ghost)/total)*100).toFixed(1)}%</div></div><div class="ib"><div class="ib-l">Avg Match</div><div class="ib-v" style="color:var(--yellow)">${o.avg_match_score||'—'}%</div></div>`;
+  const rd=d.avgResponseDays;
+  document.getElementById('rej-stats').innerHTML=rd&&rd.avg_days_to_rejection?`<div style="text-align:center"><div class="sl" style="margin-bottom:12px">avg days applied → rejected</div><div style="font-family:var(--mono);font-size:48px;font-weight:300;color:var(--red);line-height:1">${rd.avg_days_to_rejection}</div><div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:12px">days</div><div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:8px;display:flex;gap:20px;justify-content:center"><span>min <span style="color:var(--text2)">${rd.min_days}</span></span><span>max <span style="color:var(--text2)">${rd.max_days}</span></span></div></div>`:'<div class="em">// no data yet</div>';
+  if(d.topCompanies&&d.topCompanies.length){
+    document.getElementById('top-co').innerHTML=d.topCompanies.map(c=>{
+      const t=parseInt(c.total)||1;
+      const ghostR=Math.round((c.ghost/t)*100),rejectR=Math.round((c.rejected/t)*100),advR=Math.round((c.advanced/t)*100);
+      return `<tr><td style="color:var(--text);font-weight:500">${esc(c.company)}</td><td style="color:var(--text2)">${c.total}</td><td><span class="rate-box ${ghostR>50?'r-high':ghostR>20?'r-mid':'r-low'}">${ghostR}%</span></td><td><span class="rate-box ${rejectR>50?'r-high':rejectR>20?'r-mid':'r-low'}">${rejectR}%</span></td><td><span class="rate-box ${advR>0?'r-good':'r-low'}">${advR}%</span></td><td>${scoreHtml(c.avg_score)}</td></tr>`;
+    }).join('');
+  }
+  setTimeout(()=>{
+    renderWordCloud();
+    if(d.scoreDistribution&&d.scoreDistribution.length){const c=echarts.init(document.getElementById('ch-score'));c.setOption({backgroundColor:'transparent',grid:{top:10,right:10,bottom:30,left:40},xAxis:{type:'category',data:d.scoreDistribution.map(s=>s.bucket),axisLine:{lineStyle:{color:'#2a2a2a'}},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{show:false}},yAxis:{type:'value',axisLine:{show:false},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{lineStyle:{color:'#1a1a1a'}}},series:[{type:'bar',data:d.scoreDistribution.map(s=>parseInt(s.count)),itemStyle:{color:'#00d4aa',borderRadius:[2,2,0,0]},barMaxWidth:40,label:{show:true,position:'top',color:'#888',fontFamily:'IBM Plex Mono',fontSize:10}}],tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11}}});}
+    const stc=echarts.init(document.getElementById('ch-status'));const stData=[{value:parseInt(o.applied),name:'Applied',itemStyle:{color:'#4d9fff'}},{value:parseInt(o.hr_interview),name:'HR Interview',itemStyle:{color:'#ffd166'}},{value:parseInt(o.technical),name:'Technical',itemStyle:{color:'#a78bfa'}},{value:parseInt(o.offer),name:'Offer',itemStyle:{color:'#00d4aa'}},{value:parseInt(o.rejected)+parseInt(o.rejected_technical||0),name:'Rejected',itemStyle:{color:'#ff4d4d'}},{value:parseInt(o.ghost),name:'Ghost',itemStyle:{color:'#444'}}].filter(x=>x.value>0);stc.setOption({backgroundColor:'transparent',legend:{bottom:0,textStyle:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},itemWidth:10,itemHeight:10},series:[{type:'pie',radius:['35%','60%'],center:['50%','44%'],data:stData,label:{show:true,formatter:'{b}\n{d}%',color:'#666',fontFamily:'IBM Plex Mono',fontSize:10},labelLine:{lineStyle:{color:'#333'}}}],tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11}}});
+    if(d.sourcePerformance&&d.sourcePerformance.length){const sp=d.sourcePerformance;const src=echarts.init(document.getElementById('ch-src-perf'));src.setOption({backgroundColor:'transparent',grid:{top:10,right:80,bottom:40,left:100,containLabel:true},xAxis:{type:'value',axisLine:{show:false},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10,formatter:'{value}%'},splitLine:{lineStyle:{color:'#1a1a1a'}},max:100},yAxis:{type:'category',data:sp.map(s=>fmtSrc(s.source)||'unknown'),axisLine:{lineStyle:{color:'#2a2a2a'}},axisLabel:{color:'#888',fontFamily:'IBM Plex Mono',fontSize:10}},series:[{name:'Ghost',type:'bar',stack:'total',data:sp.map(s=>parseFloat((parseInt(s.ghost)*100/Math.max(parseInt(s.total),1)).toFixed(1))),itemStyle:{color:'#2a2a2a'},barMaxWidth:18},{name:'Rejected',type:'bar',stack:'total',data:sp.map(s=>parseFloat((parseInt(s.rejected)*100/Math.max(parseInt(s.total),1)).toFixed(1))),itemStyle:{color:'rgba(255,77,77,.7)'},barMaxWidth:18},{name:'Pending',type:'bar',stack:'total',data:sp.map(s=>{const t=parseInt(s.total),g=parseInt(s.ghost),r=parseInt(s.rejected),a=parseInt(s.advanced);return parseFloat(((t-g-r-a)*100/Math.max(t,1)).toFixed(1));}),itemStyle:{color:'rgba(77,159,255,.4)'},barMaxWidth:18},{name:'Advanced',type:'bar',stack:'total',data:sp.map(s=>parseFloat((parseInt(s.advanced)*100/Math.max(parseInt(s.total),1)).toFixed(1))),itemStyle:{color:'#00d4aa'},barMaxWidth:18}],legend:{bottom:0,textStyle:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},itemWidth:10,itemHeight:10},tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11},trigger:'axis',axisPointer:{type:'shadow'}}});}
+    if(d.scoreVsOutcome&&d.scoreVsOutcome.length){const order=['below-60','60-69','70-79','80-89','90+'];const sv=order.map(b=>d.scoreVsOutcome.find(s=>s.bucket===b)||{bucket:b,total:0,advanced:0,rejected:0,ghost:0});const svc=echarts.init(document.getElementById('ch-score-out'));svc.setOption({backgroundColor:'transparent',grid:{top:10,right:10,bottom:45,left:40},xAxis:{type:'category',data:sv.map(s=>s.bucket),axisLine:{lineStyle:{color:'#2a2a2a'}},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{show:false}},yAxis:{type:'value',axisLine:{show:false},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{lineStyle:{color:'#1a1a1a'}}},series:[{name:'Ghost',type:'bar',stack:'s',data:sv.map(s=>parseInt(s.ghost)||0),itemStyle:{color:'#2a2a2a'},barMaxWidth:40},{name:'Rejected',type:'bar',stack:'s',data:sv.map(s=>parseInt(s.rejected)||0),itemStyle:{color:'rgba(255,77,77,.7)'},barMaxWidth:40},{name:'Pending',type:'bar',stack:'s',data:sv.map(s=>Math.max(0,parseInt(s.total)-parseInt(s.ghost)-parseInt(s.rejected)-parseInt(s.advanced))),itemStyle:{color:'rgba(77,159,255,.4)'},barMaxWidth:40},{name:'Advanced',type:'bar',stack:'s',data:sv.map(s=>parseInt(s.advanced)||0),itemStyle:{color:'#00d4aa'},barMaxWidth:40}],legend:{bottom:0,textStyle:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},itemWidth:10,itemHeight:10},tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11},trigger:'axis',axisPointer:{type:'shadow'}}});}
+    if(d.monthlyTrend&&d.monthlyTrend.length){const mt=d.monthlyTrend;const mc=echarts.init(document.getElementById('ch-monthly'));mc.setOption({backgroundColor:'transparent',grid:{top:15,right:60,bottom:45,left:40},xAxis:{type:'category',data:mt.map(m=>m.month),axisLine:{lineStyle:{color:'#2a2a2a'}},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{show:false}},yAxis:[{type:'value',axisLine:{show:false},axisLabel:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},splitLine:{lineStyle:{color:'#1a1a1a'}}},{type:'value',axisLine:{show:false},axisLabel:{color:'#ffd166',fontFamily:'IBM Plex Mono',fontSize:10,formatter:'{value}%'},splitLine:{show:false}}],series:[{name:'Applied',type:'bar',data:mt.map(m=>m.total),itemStyle:{color:'rgba(77,159,255,.5)',borderRadius:[2,2,0,0]},barMaxWidth:20},{name:'Responded',type:'bar',data:mt.map(m=>m.responded),itemStyle:{color:'#4d9fff',borderRadius:[2,2,0,0]},barMaxWidth:20},{name:'Response %',type:'line',yAxisIndex:1,data:mt.map(m=>m.total>0?((m.responded/m.total)*100).toFixed(1):0),itemStyle:{color:'#ffd166'},lineStyle:{color:'#ffd166'},symbol:'circle',symbolSize:4,smooth:true}],legend:{bottom:0,textStyle:{color:'#555',fontFamily:'IBM Plex Mono',fontSize:10},itemWidth:10,itemHeight:10},tooltip:{backgroundColor:'#181818',borderColor:'#2a2a2a',textStyle:{color:'#e8e8e8',fontFamily:'IBM Plex Mono',fontSize:11},trigger:'axis'}});}
+  }, 100);
+}
+
+// ── SETTINGS ──
+async function loadProfiles(){
+  try {
+    const data = await api('/settings'); // fetch all prompt profiles from the backend
+    const sel = document.getElementById('prompt-profile-sel');
+    sel.innerHTML = '';
+    
+    if(data && data.length) {
+      data.forEach(r => {
+        const name = r.key.replace('system_prompt_', '').toUpperCase();
+        sel.innerHTML += `<option value="${r.key}">🤖 ${name}</option>`;
+      });
+    } else {
+      sel.innerHTML = `<option value="system_prompt_data">🤖 DATA</option>`;
+    }
+    
+    const activeReq = await api('/settings/active_prompt_key');
+    if (activeReq && activeReq.value && [...sel.options].some(o=>o.value===activeReq.value)) {
+      sel.value = activeReq.value;
+    }
+    await loadPrompt();
+  } catch(e) { console.error(e); }
+}
+
+async function addProfile(){
+  let name = prompt("Enter new profile name (e.g. 'Project Manager', 'Frontend'):");
+  if(!name) return;
+  // format name into a database key
+  name = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+  if(!name) return;
+  const key = `system_prompt_${name}`;
+  
+  // create a blank prompt and set it as the active profile
+  await api(`/settings/${key}`, 'PUT', {value: 'You are a specialized career assistant for [YOUR NAME]...'});
+  await api('/settings/active_prompt_key', 'PUT', {value: key});
+  toast('Profile added ✓');
+  await loadProfiles();
+}
+
+async function deleteProfile(){
+  const sel = document.getElementById('prompt-profile-sel');
+  const key = sel.value;
+  
+  if(key === 'system_prompt_data') { toast('Cannot delete the main data profile', true); return; }
+  if(!confirm(`Are you sure you want to delete profile: ${key.replace('system_prompt_','').toUpperCase()}?`)) return;
+  
+  await api(`/settings/${key}`, 'DELETE');
+  toast('Profile deleted ✓');
+  
+  // after deletion, revert to the default profile
+  await api('/settings/active_prompt_key', 'PUT', {value: 'system_prompt_data'});
+  await loadProfiles();
+}
+
+async function loadPrompt(){
+  document.getElementById('prompt-status').textContent='loading...';
+  try {
+    const key = document.getElementById('prompt-profile-sel').value;
+    if(!key) return;
+    await api('/settings/active_prompt_key', 'PUT', { value: key });
+    
+    const data = await api(`/settings/${key}`);
+    if(data && data.value){
+      document.getElementById('prompt-textarea').value=data.value;
+      updatePromptChars();
+      document.getElementById('prompt-status').textContent=`last updated: ${data.updated_at?new Date(data.updated_at).toLocaleString('en-GB'):'—'}`;
+    } else {
+      document.getElementById('prompt-textarea').value='';
+      document.getElementById('prompt-status').textContent='No prompt saved. Paste it here!';
+    }
+  }catch(e){document.getElementById('prompt-status').textContent='error loading';}
+}
+
+async function savePrompt(){
+  const value = document.getElementById('prompt-textarea').value.trim();
+  const key = document.getElementById('prompt-profile-sel').value;
+  if(!value){toast('prompt cannot be empty',true);return;}
+  
+  const btn=document.getElementById('save-prompt-btn');
+  btn.textContent='saving...'; btn.disabled=true;
+  try{
+    await api(`/settings/${key}`, 'PUT', {value});
+    await api('/settings/active_prompt_key', 'PUT', {value: key});
+    document.getElementById('prompt-status').textContent=`saved at ${new Date().toLocaleString('en-GB')}`;
+    toast('prompt saved ✓');
+  }
+  catch(e){toast('save failed: '+e.message,true);}
+  btn.textContent='save prompt →';btn.disabled=false;
+}
+
+function updatePromptChars(){document.getElementById('prompt-chars').textContent=`${document.getElementById('prompt-textarea').value.length.toLocaleString()} chars`;}
+
+// ── HELPERS ──
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function badgeHtml(s){const l={applied:'Applied',hr_interview:'HR Interview',technical:'Technical',offer:'Offer',rejected:'Rejected',rejected_technical:'Rej. Tech',ghost:'Ghost',withdrawn:'Withdrawn'};return`<span class="badge ${s}"><span class="bd"></span>${l[s]||s}</span>`;}
+function scoreHtml(s){if(!s)return`<span class="score no">—</span>`;const c=s>=80?'hi':s>=60?'mi':'lo';return`<span class="score ${c}">${s}%</span>`;}
+function fmtSrc(s){const map={linkedin_apply:'LI Apply',linkedin_easy:'LI Easy',indeed:'Indeed',glassdoor:'Glassdoor',wttj:'WTTJ',infojobs:'InfoJobs',jobrapido:'Jobrapido',monster:'Monster',talent_io:'Talent.io',adzuna:'Adzuna',subito:'Subito',other:'Other'};if(map[s])return map[s];if(!s)return'—';return s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g,' ');}
+function srcOpts(sel){let dbSources=[];if(cache&&cache.sources)dbSources=cache.sources.map(s=>s.source).filter(Boolean);const allOpts=[...new Set([...dbSources,'linkedin_apply','linkedin_easy','indeed','other'])];return allOpts.map(v=>`<option value="${v}" ${v===sel?'selected':''}>${fmtSrc(v)}</option>`).join('');}
+function stOpts(sel){return[['applied','Applied'],['hr_interview','HR Interview'],['technical','Technical'],['offer','Offer'],['rejected','Rejected'],['rejected_technical','Rejected Technical'],['ghost','Ghost'],['withdrawn','Withdrawn']].map(([v,l])=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`).join('');}
+function closeMo(id){document.getElementById(id).classList.remove('open');}
+function toast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' error':'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo.open').forEach(m=>m.classList.remove('open'));});
+
+// ──────────────────────────────────────────────────────────────
+
+// ──────────────────────────────────────────────────────────────
+
+if(token){
+  document.getElementById('ls').style.display='none';
+  document.getElementById('app').style.cssText='display:flex;flex-direction:column;';
+  init();
+}
+</script>
+</body>
+</html>
